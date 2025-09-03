@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -55,9 +53,9 @@ import com.example.zepay.ui.components.ItemKeys
 import com.example.zepay.ui.components.OptimizedLazyColumn
 import com.example.zepay.ui.components.ScreenWithErrorHandling
 import com.example.zepay.ui.components.rememberSearchFilter
+import com.example.zepay.utils.FormatUtils
 import com.example.zepay.viewmodel.DailyExpenseViewModel
 import com.example.zepay.viewmodel.StringViewModel
-import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -65,7 +63,6 @@ import java.util.Locale
 fun DailyExpenseScreen(navController: NavHostController) {
     val viewModel: DailyExpenseViewModel = hiltViewModel()
 
-    // 🔤 Strings (i18n)
     val stringsVm: StringViewModel = hiltViewModel()
     val strings by stringsVm.strings.collectAsState()
 
@@ -77,10 +74,7 @@ fun DailyExpenseScreen(navController: NavHostController) {
     var itemToDelete by remember { mutableStateOf<DailyExpense?>(null) }
     var searchQuery by remember { mutableStateOf("") }
 
-    val filteredList = rememberSearchFilter(
-        items = expenseList,
-        query = searchQuery
-    ) { item ->
+    val filteredList = rememberSearchFilter(items = expenseList, query = searchQuery) { item ->
         listOf(
             item.amount.toString(),
             SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(item.date),
@@ -100,54 +94,29 @@ fun DailyExpenseScreen(navController: NavHostController) {
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(Color(0xFF1E88E5), Color(0xFF0D47A1))))
                 .padding(horizontal = 10.dp, vertical = 30.dp)
-                .statusBarsPadding()
-                .navigationBarsPadding()
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
 
-                // Header
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val backComposition by rememberLottieComposition(
-                        LottieCompositionSpec.RawRes(R.raw.back_out)
-                    )
-                    val backProgress by animateLottieCompositionAsState(
-                        backComposition,
-                        iterations = LottieConstants.IterateForever
-                    )
-
+                    val backComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.back_out))
+                    val backProgress by animateLottieCompositionAsState(backComposition, iterations = LottieConstants.IterateForever)
                     IconButton(onClick = { navController.popBackStack() }) {
-                        LottieAnimation(
-                            composition = backComposition,
-                            progress = { backProgress },
-                            modifier = Modifier.size(48.dp)
-                        )
+                        LottieAnimation(composition = backComposition, progress = { backProgress }, modifier = Modifier.size(48.dp))
                     }
 
-                    // Search pill
                     Box(
                         modifier = Modifier
-                            .width(220.dp)
-                            .height(30.dp)
-                            .background(
-                                color = Color.White.copy(alpha = 0.18f),
-                                shape = RoundedCornerShape(50.dp)
-                            )
+                            .width(220.dp).height(30.dp)
+                            .background(Color.White.copy(alpha = 0.18f), shape = RoundedCornerShape(50.dp))
                             .padding(horizontal = 12.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = strings.getSearch(),
-                                tint = Color.White.copy(alpha = 0.7f),
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Icon(Icons.Default.Search, contentDescription = strings.getSearch(), tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             BasicTextField(
                                 value = searchQuery,
@@ -155,13 +124,8 @@ fun DailyExpenseScreen(navController: NavHostController) {
                                 singleLine = true,
                                 textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
                                 decorationBox = { inner ->
-                                    if (searchQuery.isEmpty()) {
-                                        Text(
-                                            text = strings.getSearchPlaceholder(),
-                                            color = Color.White.copy(alpha = 0.5f),
-                                            fontSize = 14.sp
-                                        )
-                                    }
+                                    if (searchQuery.isEmpty())
+                                        Text(strings.getSearchPlaceholder(), color = Color.White.copy(alpha = 0.5f), fontSize = 14.sp)
                                     inner()
                                 },
                                 modifier = Modifier.fillMaxWidth()
@@ -169,100 +133,53 @@ fun DailyExpenseScreen(navController: NavHostController) {
                         }
                     }
 
-                    // Add button
-                    val composition by rememberLottieComposition(
-                        LottieCompositionSpec.RawRes(R.raw.add_new)
-                    )
-                    val progress by animateLottieCompositionAsState(
-                        composition,
-                        iterations = LottieConstants.IterateForever
-                    )
+                    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.add_new))
+                    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
                     Button(
                         onClick = { showDialog = true },
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                         contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier
-                            .height(48.dp)
-                            .width(60.dp)
-                    ) {
-                        LottieAnimation(
-                            composition = composition,
-                            progress = { progress },
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
+                        modifier = Modifier.height(48.dp).width(60.dp)
+                    ) { LottieAnimation(composition = composition, progress = { progress }, modifier = Modifier.fillMaxSize()) }
                 }
 
                 Spacer(modifier = Modifier.height(5.dp))
 
-                // Optimized List + i18n empty/loading/error
                 OptimizedLazyColumn(
                     items = filteredList,
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(bottom = 110.dp),
-                    isLoading = isLoading && filteredList.isEmpty(),
-                    error = errorState,
+                    isLoading = isLoading,
+                    error = null,
                     emptyMessage = strings.getEmptyList(),
                     itemKey = { ItemKeys.forDailyExpense(it) }
                 ) { item ->
-                    DailyExpenseItem(
-                        item = item,
-                        onDelete = { itemToDelete = item }
-                    )
+                    DailyExpenseItem(item = item, onDelete = { itemToDelete = item })
                 }
             }
 
-            // Bottom total panel
-            val formattedTotal = remember(totalAmount) {
-                NumberFormat.getNumberInstance(Locale.getDefault()).format(totalAmount)
-            }
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-            ) {
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            Color(0xFF1E88E5).copy(alpha = 0.70f),
-                            shape = RoundedCornerShape(18.dp)
-                        )
+                        .background(Color(0xFF1E88E5).copy(alpha = 0.70f), shape = RoundedCornerShape(18.dp))
                         .padding(vertical = 20.dp, horizontal = 20.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = strings.getTotalAmount(),
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "$formattedTotal ${strings.getCurrencySymbol()}",
-                        color = Color.White,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(strings.getTotalAmount(), color = Color.White.copy(alpha = 0.9f), fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    Text(FormatUtils.formatCurrencyFlexible(totalAmount), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
     }
 
-    // Dialogs
     if (showDialog) {
         AddDailyExpenseDialog(
             onDismiss = { showDialog = false },
             onSave = { amount, date, description ->
-                viewModel.insert(
-                    DailyExpense(
-                        amount = amount,
-                        date = date,
-                        description = description.ifBlank { null }
-                    )
-                )
+                viewModel.insert(DailyExpense(amount = amount, date = date, description = description.ifBlank { null }))
                 showDialog = false
             }
         )
@@ -274,20 +191,15 @@ fun DailyExpenseScreen(navController: NavHostController) {
             onDismissRequest = { itemToDelete = null },
             title = { Text(strings.getConfirmDelete()) },
             text = {
-                Text(
-                    "${strings.getDate()}: ${dateFormat.format(item.date)}\n" +
-                            "${strings.getAmount()}: ${item.amount} ${strings.getCurrencySymbol()}\n\n" +
-                            strings.getConfirmDeleteMessage()
-                )
+                Text("${strings.getDate()}: ${dateFormat.format(item.date)}\n" +
+                        "${strings.getAmount()}: ${FormatUtils.formatAmountFlexible(item.amount)}\n\n" +
+                        strings.getConfirmDeleteMessage())
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.delete(item)
-                        itemToDelete = null
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
-                ) { Text(strings.getYes(), color = Color.White) }
+                Button(onClick = { viewModel.delete(item); itemToDelete = null },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))) {
+                    Text(strings.getYes(), color = Color.White)
+                }
             },
             dismissButton = {
                 OutlinedButton(onClick = { itemToDelete = null }) { Text(strings.getNo()) }
@@ -303,63 +215,30 @@ fun DailyExpenseItem(item: DailyExpense, onDelete: () -> Unit) {
     val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(60.dp)
-            .padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().height(60.dp).padding(vertical = 4.dp),
         elevation = CardDefaults.cardElevation(6.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.95f)),
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(
-            modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
         ) {
-
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Date pill
                 Box(
                     modifier = Modifier
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                listOf(Color(0xFF43A047), Color(0xFF6AD86E))
-                            ),
-                            shape = RoundedCornerShape(6.dp)
-                        )
+                        .background(brush = Brush.horizontalGradient(listOf(Color(0xFF43A047), Color(0xFF6AD86E))), shape = RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
-                ) {
-                    Text(
-                        text = dateFormat.format(item.date),
-                        color = Color.White,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp
-                    )
-                }
+                ) { Text(dateFormat.format(item.date), color = Color.White, fontWeight = FontWeight.Medium, fontSize = 12.sp) }
 
                 Column {
-                    Text(
-                        text = "${item.amount}",
-                        color = Color(0xFF071952),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp
-                    )
+                    Text(FormatUtils.formatCurrencyFlexible(item.amount), color = Color(0xFF071952), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                     if (!item.description.isNullOrBlank()) {
-                        Text(
-                            text = item.description!!,
-                            color = Color(0xFF000000).copy(alpha = 0.55f),
-                            fontSize = 12.sp,
-                            maxLines = 1
-                        )
+                        Text(item.description!!, color = Color(0xFF000000).copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }
-
-            IconButton(onClick = onDelete) {
-                LottieAnimation(composition = composition, progress = { progress }, modifier = Modifier.size(40.dp))
-            }
+            IconButton(onClick = onDelete) { LottieAnimation(composition = composition, progress = { progress }, modifier = Modifier.size(40.dp)) }
         }
     }
 }

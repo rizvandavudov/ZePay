@@ -67,33 +67,28 @@ fun MainScreen(
     navController: NavController,
     viewModel: MainViewModel = hiltViewModel()
 ) {
-    // 🔤 i18n
     val stringsVm: StringViewModel = hiltViewModel()
     val strings by stringsVm.strings.collectAsState()
 
     val dateText = remember { SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Calendar.getInstance().time) }
     val timeText = remember { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Calendar.getInstance().time) }
+    val nf = remember { NumberFormat.getNumberInstance(Locale.getDefault()) }
 
     var showAddInitialDialog by remember { mutableStateOf(false) }
     var showConfirmDialog by remember { mutableStateOf(false) }
 
     val totalIncoming = viewModel.totalIncomingAmount.collectAsState().value
-    val totalInitial = viewModel.totalInitialBalance.collectAsState().value
-    val totalTaken   = viewModel.totalDailyTaken.collectAsState().value
-    val totalExpense = viewModel.totalExpense.collectAsState().value
-    val totalSent    = viewModel.totalDailySent.collectAsState().value
-    val result = totalInitial + totalTaken - totalExpense - totalSent
+    val totalInitial  = viewModel.totalInitialBalance.collectAsState().value
+    val totalTaken    = viewModel.totalDailyTaken.collectAsState().value
+    val totalExpense  = viewModel.totalExpense.collectAsState().value
+    val totalSent     = viewModel.totalDailySent.collectAsState().value
+    val result        = totalInitial + totalTaken - totalExpense - totalSent
 
-    // DRAWER ANIMATION STATES
     var drawerOpen by remember { mutableStateOf(false) }
     val screenWidth = LocalDensity.current.run { LocalContext.current.resources.displayMetrics.widthPixels / density }
     val drawerWidth = screenWidth * 0.65f
-    val animatedDrawerOffset by animateDpAsState(
-        targetValue = if (drawerOpen) 0.dp else (-drawerWidth).dp,
-        animationSpec = tween(durationMillis = 350)
-    )
+    val animatedDrawerOffset by animateDpAsState(targetValue = if (drawerOpen) 0.dp else (-drawerWidth).dp, animationSpec = tween(350))
 
-    // Eyni gecikmələr
     val delays = listOf(540,570,610,670,760,800,840,880,920,1040,1080,1120,1160,1200,1250)
     val anims = delays.map { delay ->
         Pair(
@@ -108,7 +103,7 @@ fun MainScreen(
             .background(Color(0xFFFFFFFF))
             .padding(horizontal = 3.dp, vertical = 15.dp)
     ) {
-        // DRAWER
+        // Drawer
         Box(
             Modifier
                 .fillMaxHeight()
@@ -125,7 +120,7 @@ fun MainScreen(
             )
         }
 
-        // MAIN CONTENT
+        // Main content
         Box(
             Modifier
                 .fillMaxSize()
@@ -133,13 +128,9 @@ fun MainScreen(
                 .background(Color.White)
                 .pointerInput(drawerOpen) {
                     if (drawerOpen) {
-                        detectHorizontalDragGestures { _, dragAmount ->
-                            if (dragAmount < -18) { drawerOpen = false }
-                        }
+                        detectHorizontalDragGestures { _, dragAmount -> if (dragAmount < -18) drawerOpen = false }
                     } else {
-                        detectHorizontalDragGestures { _, dragAmount ->
-                            if (dragAmount > 18) { drawerOpen = true }
-                        }
+                        detectHorizontalDragGestures { _, dragAmount -> if (dragAmount > 18) drawerOpen = true }
                     }
                 }
         ) {
@@ -148,7 +139,6 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(12.dp)
             ) {
-                // Yuxarı bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -161,7 +151,6 @@ fun MainScreen(
                             .offset(x = anims[0].first.value)
                             .alpha(anims[0].second.value)
                     ) {
-                        // i18n contentDescription
                         Icon(Icons.Default.Menu, contentDescription = strings.getMainScreen())
                     }
                     Spacer(modifier = Modifier.weight(1f))
@@ -210,7 +199,6 @@ fun MainScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Əməliyyatlar
                 val actionLabels = listOf(
                     strings.getInitialBalance(),
                     strings.getIncomingGoods(),
@@ -242,7 +230,6 @@ fun MainScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Nəticə kartları (etiketlər i18n)
                 val resultList = listOf(
                     strings.getIncomingGoods() to totalIncoming,
                     strings.getInitialBalance() to totalInitial,
@@ -250,7 +237,6 @@ fun MainScreen(
                     strings.getDailyExpense() to totalExpense,
                     strings.getDailySent() to totalSent
                 )
-                val moneyFmt = remember { NumberFormat.getNumberInstance(Locale.getDefault()) }
                 for (i in resultList.indices) {
                     Box(
                         modifier = Modifier
@@ -272,13 +258,13 @@ fun MainScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    resultList[i].first,
+                                    text = resultList[i].first,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = Color.DarkGray
                                 )
                                 Text(
-                                    "${moneyFmt.format(resultList[i].second)} ${strings.getCurrencySymbol()}",
+                                    text = "${nf.format(resultList[i].second)} ${strings.getCurrencySymbol()}",
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF1565C0)
@@ -288,7 +274,6 @@ fun MainScreen(
                     }
                 }
 
-                // Ümumi nəticə
                 Box(
                     modifier = Modifier
                         .offset(x = anims[14].first.value)
@@ -308,9 +293,9 @@ fun MainScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(strings.getResult(), fontSize = 16.sp, color = Color.White)
+                            Text(text = strings.getResult(), fontSize = 16.sp, color = Color.White)
                             Text(
-                                "${moneyFmt.format(result)} ${strings.getCurrencySymbol()}",
+                                text = "${nf.format(result)} ${strings.getCurrencySymbol()}",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -319,7 +304,6 @@ fun MainScreen(
                     }
                 }
 
-                // Dialoglar — saxlanılıb, yalnız string-lər i18n edilib
                 if (showAddInitialDialog) {
                     AddInitialBalanceDialog(
                         onDismiss = { showAddInitialDialog = false },
@@ -332,17 +316,17 @@ fun MainScreen(
                 if (showConfirmDialog) {
                     AlertDialog(
                         onDismissRequest = { showConfirmDialog = false },
-                        title = { Text(strings.getConfirm()) },
-                        text  = { Text(strings.getTodayInitialDeleteConfirm()) }, // strings.xml: today_initial_delete_confirm
+                        title = { Text(text = strings.getConfirm()) },
+                        text  = { Text(text = strings.getTodayInitialDeleteConfirm()) },
                         confirmButton = {
                             Button(onClick = {
                                 viewModel.deleteTodayInitialBalance()
                                 showConfirmDialog = false
-                            }) { Text(strings.getYes()) }
+                            }) { Text(text = strings.getYes()) }
                         },
                         dismissButton = {
                             OutlinedButton(onClick = { showConfirmDialog = false }) {
-                                Text(strings.getNo())
+                                Text(text = strings.getNo())
                             }
                         }
                     )
@@ -354,15 +338,10 @@ fun MainScreen(
 
 @Composable
 fun ActionRow(
-    title: String,
-    onClick: () -> Unit,
-    showMinus: Boolean = false,
-    onMinusClick: () -> Unit = {}
+    title: String, onClick: () -> Unit, showMinus: Boolean = false, onMinusClick: () -> Unit = {}
 ) {
-    // 🔤 i18n
     val stringsVm: StringViewModel = hiltViewModel()
     val strings by stringsVm.strings.collectAsState()
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -370,19 +349,23 @@ fun ActionRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Row {
             if (showMinus) {
                 Button(
                     onClick = onMinusClick,
                     modifier = Modifier.padding(end = 4.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                ) { Text(strings.getDelete(), color = Color.White) }
+                ) {
+                    Text(text = strings.getDelete(), color = Color.White)
+                }
             }
             Button(
                 onClick = onClick,
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF43A047))
-            ) { Text(strings.getAdd().uppercase(Locale.getDefault()), color = Color.White) }
+            ) {
+                Text(text = strings.getAdd().uppercase(Locale.getDefault()), color = Color.White)
+            }
         }
     }
 }

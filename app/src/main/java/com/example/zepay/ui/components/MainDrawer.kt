@@ -6,9 +6,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,8 +36,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,7 +76,6 @@ fun MainDrawer(
     drawerOpen: Boolean = true,
     animationDelays: List<Int> = emptyList()
 ) {
-    // Strings (i18n)
     val stringsVm: StringViewModel = hiltViewModel()
     val strings by stringsVm.strings.collectAsState()
 
@@ -92,7 +88,7 @@ fun MainDrawer(
     var profileImagePath by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        userName = prefs.getString("user_name", userName) ?: userName
+        userName = prefs.getString("user_name", "İstifadəçi") ?: "İstifadəçi"
         profileImagePath = prefs.getString("profile_image_path", null)
     }
 
@@ -113,28 +109,11 @@ fun MainDrawer(
         DrawerMenuItem(strings.getDailyTaken(), Icons.Filled.AttachMoney, "daily_taken"),
         DrawerMenuItem(strings.getDailyExpense(), Icons.AutoMirrored.Filled.ReceiptLong, "daily_expense"),
         DrawerMenuItem(strings.getDailySent(), Icons.AutoMirrored.Filled.Send, "daily_sent"),
-        DrawerMenuItem(strings.getReportScreen(), Icons.Filled.PieChart, "report"),
+        DrawerMenuItem(strings.getReportTitle(), Icons.Filled.PieChart, "report"),
         DrawerMenuItem(strings.getAboutScreen(), Icons.Filled.Info, "AboutScreen"),
         DrawerMenuItem(strings.getSupportScreen(), Icons.Filled.SupportAgent, "support"),
         DrawerMenuItem(strings.getBackupScreen(), Icons.Filled.Backup, "backup_screen"),
     )
-
-    // MainScreen ilə eyni delays
-    val delays = if (animationDelays.isNotEmpty()) animationDelays else listOf(
-        540, 570, 610, 670, 760, 800, 840, 880, 920, 1040, 1080, 1120, 1160, 1200, 1250
-    )
-    delays.map { delay ->
-        Pair(
-            animateDpAsState(
-                targetValue = if (drawerOpen) 60.dp else 0.dp,
-                animationSpec = tween(durationMillis = delay)
-            ),
-            animateFloatAsState(
-                targetValue = if (drawerOpen) 1f else 0f,
-                animationSpec = tween(durationMillis = delay)
-            )
-        )
-    }
 
     Column(
         modifier = Modifier
@@ -144,7 +123,7 @@ fun MainDrawer(
             .padding(start = 24.dp, end = 16.dp, top = 44.dp, bottom = 14.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        // Profil şəkli
+        // Profil
         val bitmap = profileImagePath?.let { BitmapFactory.decodeFile(it) }
         Box(
             modifier = Modifier
@@ -159,13 +138,13 @@ fun MainDrawer(
             if (bitmap != null) {
                 Image(
                     bitmap = bitmap.asImageBitmap(),
-                    contentDescription = null,
+                    contentDescription = strings.getSupportScreen(),
                     modifier = Modifier.size(64.dp)
                 )
             } else {
                 Image(
                     painter = painterResource(id = R.drawable.profil),
-                    contentDescription = null,
+                    contentDescription = strings.getSupportScreen(),
                     modifier = Modifier.size(44.dp)
                 )
             }
@@ -189,7 +168,7 @@ fun MainDrawer(
 
         Spacer(modifier = Modifier.height(26.dp))
 
-        // Menyu itemləri
+        // Menyu
         menuItems.forEach { item ->
             DrawerItemModern(
                 title = item.title,
@@ -206,7 +185,7 @@ fun MainDrawer(
         Spacer(modifier = Modifier.weight(1f))
 
         Text(
-            strings.getAppVersion(), // məsələn: "Versiya 1.0.0"
+            "ZePay • v1.0.0",
             color = Color(0x668899aa),
             fontSize = 13.sp,
             modifier = Modifier
@@ -218,23 +197,25 @@ fun MainDrawer(
     if (showEditDialog) {
         AlertDialog(
             onDismissRequest = { showEditDialog = false },
-            title = { Text(strings.getSupportQuestion()) }, // İstəsən ayrıca "edit_name_title" string açarı əlavə edə bilərik
+            title = { Text(strings.getSupportTitle()) },
             text = {
-                TextField(
+                OutlinedTextField(
                     value = tempName,
                     onValueChange = { tempName = it },
-                    singleLine = true
+                    label = { Text(strings.getDescription()) }
                 )
             },
             confirmButton = {
                 Button(onClick = {
-                    userName = tempName.ifBlank { userName }
-                    prefs.edit().putString("user_name", userName).apply()
+                    userName = tempName
+                    prefs.edit().putString("user_name", tempName).apply()
                     showEditDialog = false
                 }) { Text(strings.getSave()) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showEditDialog = false }) { Text(strings.getCancel()) }
+                OutlinedButton(onClick = { showEditDialog = false }) {
+                    Text(strings.getCancel())
+                }
             }
         )
     }
@@ -242,9 +223,9 @@ fun MainDrawer(
 
 @Composable
 fun DrawerItemModern(title: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
-    val bgColor by animateColorAsState(if (selected) Color(0xFF2176FF).copy(alpha = 0.16f) else Color.Transparent, label = "")
-    val iconColor by animateColorAsState(if (selected) Color(0xFF2176FF) else Color(0xFFB0B6C6), label = "")
-    val textColor by animateColorAsState(if (selected) Color(0xFF2176FF) else Color(0xFFE4E8EF), label = "")
+    val bgColor by animateColorAsState(if (selected) Color(0xFF2176FF).copy(alpha = 0.16f) else Color.Transparent)
+    val iconColor by animateColorAsState(if (selected) Color(0xFF2176FF) else Color(0xFFB0B6C6))
+    val textColor by animateColorAsState(if (selected) Color(0xFF2176FF) else Color(0xFFE4E8EF))
 
     Row(
         modifier = Modifier
@@ -263,17 +244,14 @@ fun DrawerItemModern(title: String, icon: ImageVector, selected: Boolean, onClic
 }
 
 // Util
-fun saveImageToInternalStorage(context: Context, imageUri: Uri): String? {
-    return try {
-        val inputStream = context.contentResolver.openInputStream(imageUri)
-        val file = File(context.filesDir, "profile_image.jpg")
-        val outputStream = FileOutputStream(file)
-        inputStream?.copyTo(outputStream)
-        inputStream?.close()
-        outputStream.close()
-        file.absolutePath
-    } catch (e: Exception) {
-        e.printStackTrace()
-        null
-    }
+fun saveImageToInternalStorage(context: Context, imageUri: Uri): String? = try {
+    val inputStream = context.contentResolver.openInputStream(imageUri)
+    val file = File(context.filesDir, "profile_image.jpg")
+    val outputStream = FileOutputStream(file)
+    inputStream?.copyTo(outputStream)
+    inputStream?.close()
+    outputStream.close()
+    file.absolutePath
+} catch (e: Exception) {
+    e.printStackTrace(); null
 }

@@ -112,7 +112,8 @@
 
     <!-- Backup Screen -->
     <string name="backup_title">Yedəkləmə və Bərpa</string>
-    <string name="backup_description">Məlumatlarınızı təhlükəsiz saxlayın və istənilən vaxt bərpa edin.</string>
+    <string name="backup_description">Məlumatlarınızı təhlükəsiz saxlayın.</string>
+
     <string name="backup_subtitle">JSON formatında yedəkləmə faylı yaradılır.</string>
     <string name="backup_start">Yedəkləməyə başla</string>
     <string name="backup_create">Yedəklə</string>
@@ -124,7 +125,7 @@
     <!-- About Screen -->
     <string name="about_title">ZePay haqqında</string>
     <string name="about_description">Gündəlik satış və xərcləri idarə edən yüngül və çevik tətbiq.</string>
-    <string name="app_slogan">One App Full Control</string>
+    <string name="app_slogan">  ZePay – gündəlik maliyyə idarəçiliyiniz üçün sadə, sürətli və etibarlı həll.</string>
     <string name="app_description">Etibarlı və sürətli idarəetmə</string>
     <string name="app_version">Versiya: 1.0.0</string>
 </resources>

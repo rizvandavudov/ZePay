@@ -61,7 +61,11 @@ fun AboutScreen(navController: NavHostController) {
 
         Text(
             text = """
+                
+                ZE-PAY  HAQQINDA
+                
                 ZePay – gündəlik maliyyə idarəçiliyiniz üçün sadə, sürətli və etibarlı həll.
+                
 
                 Məqsədimiz – mikro və kiçik sahibkarların, fərdi satıcıların və ticarət fəaliyyəti ilə məşğul olan şəxslərin gündəlik gəlir və xərclərini rahatlıqla izləməsini təmin etməkdir.
 
