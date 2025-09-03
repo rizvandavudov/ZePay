@@ -1,0 +1,130 @@
+<!-- res/values/strings.xml -->
+<resources>
+    <!-- App / Common -->
+    <string name="app_name">ZePay</string>
+    <string name="currency_symbol">₼</string>
+    <string name="add">Əlavə et</string>
+    <string name="delete">Sil</string>
+    <string name="save">Yadda saxla</string>
+    <string name="cancel">Ləğv et</string>
+    <string name="back">Geri</string>
+    <string name="result">Nəticə</string>
+    <string name="amount">Məbləğ</string>
+    <string name="total_amount">Cəmi məbləğ</string>
+    <string name="date">Tarix</string>
+    <string name="description">Açıqlama</string>
+    <string name="confirm">Təsdiq</string>
+    <string name="yes">Bəli</string>
+    <string name="no">Xeyr</string>
+    <string name="continue_btn">Davam et</string>
+    <string name="search">Axtar</string>
+    <string name="search_placeholder">Axtarış…</string>
+
+    <!-- Amount formatting (1 arg: formatted number). Example output: "1 234.50 ₼" -->
+    <string name="amount_format">%1$s ₼</string>
+
+    <!-- Screens -->
+
+    <string name="main_screen">Əsas</string>
+    <string name="incoming_goods">Gələn Mal</string>
+    <string name="daily_taken">Götürülən Pul</string>
+    <string name="daily_sent">Göndərilən Pul</string>
+    <string name="daily_expense">Xərclər</string>
+    <string name="initial_balance">İlkin Qalıq</string>
+    <string name="about_screen">Haqqında</string>
+    <string name="support_screen">Dəstək</string>
+    <string name="backup_screen">Yedəkləmə</string>
+    <string name="report_screen">Hesabat</string>
+
+    <!-- Dialogs -->
+    <string name="add_incoming_good">Gələn mal əlavə et</string>
+    <string name="add_daily_taken">Götürülən pul əlavə et</string>
+    <string name="add_daily_sent">Göndərilən pul əlavə et</string>
+    <string name="add_daily_expense">Xərc əlavə et</string>
+    <string name="add_initial_balance">İlkin Qalıq Məbləğ</string>
+    <string name="confirm_delete">Silinmə təsdiqi</string>
+    <string name="confirm_delete_message">Bu yazını silmək istədiyinizə əminsiniz?</string>
+    <string name="today_initial_delete_confirm">Bugünkü ilkin qalığı silmək istədiyinizə əminsiniz?</string>
+    <string name="delete_confirm_yes">Bəli</string>
+    <string name="delete_confirm_no">Xeyr</string>
+
+    <!-- Description placeholders (istəsən Placeholder kimi istifadə edərsən) -->
+    <string name="description_incoming_good">Məs: məhsul adı / partiya</string>
+    <string name="description_daily_taken">Məs: kassa / şəxsi</string>
+    <string name="description_daily_sent">Məs: təchizatçı / borc</string>
+    <string name="description_daily_expense">Məs: yol / xammal / icarə</string>
+
+    <!-- Report -->
+    <string name="report_title">Hesabat</string>
+    <string name="report_start_date">Başl: %1$s</string>
+    <string name="report_end_date">Son: %1$s</string>
+    <string name="report_select">Seç</string>
+    <string name="report_cancel">Bağla</string>
+    <string name="report_incoming_amount">Gələn mal miqdarı</string>
+    <string name="report_taken_amount">Götürülən pul miqdarı</string>
+    <string name="report_expense_amount">Xərclər miqdarı</string>
+    <string name="report_sent_amount">Göndərilən pul miqdarı</string>
+    <string name="report_financial_distribution">Maliyyə Paylanması</string>
+    <string name="report_total_balance">Ümumi qalıq</string>
+    <string name="report_legend_incoming">Gələn mal</string>
+    <string name="report_legend_taken">Götürülən pul</string>
+    <string name="report_legend_expense">Xərclər</string>
+    <string name="report_legend_sent">Göndərilən pul</string>
+
+    <!-- Validation -->
+    <string name="amount_required">Məbləğ tələb olunur</string>
+    <string name="amount_invalid">Məbləğ düzgün deyil</string>
+    <string name="amount_negative">Məbləğ mənfi ola bilməz</string>
+    <string name="amount_zero">Məbləğ sıfırdan böyük olmalıdır</string>
+    <string name="amount_too_large">Məbləğ çox böyükdür</string>
+    <string name="date_required">Tarix tələb olunur</string>
+    <string name="date_invalid">Tarix düzgün deyil</string>
+    <string name="date_future">Gələcək tarix olmaz</string>
+    <string name="date_too_old">Tarix çox köhnədir</string>
+    <string name="description_too_long">Açıqlama çox uzundur</string>
+    <string name="description_invalid">Açıqlama uyğun deyil</string>
+
+    <!-- Errors / Loading / Empty -->
+    <string name="error_general">Xəta baş verdi</string>
+    <string name="error_database">Məlumat bazası xətası</string>
+    <string name="error_network">Şəbəkə xətası</string>
+    <string name="error_file">Fayl xətası</string>
+    <string name="error_loading_data">Məlumat yüklənərkən xəta</string>
+    <string name="error_saving_data">Məlumat saxlanılarkən xəta</string>
+    <string name="error_deleting_data">Məlumat silinərkən xəta</string>
+    <string name="loading">Yüklənir…</string>
+    <string name="loading_data">Məlumat yüklənir…</string>
+    <string name="saving_data">Məlumat saxlanılır…</string>
+    <string name="deleting_data">Məlumat silinir…</string>
+    <string name="empty_list">Siyahı boşdur</string>
+    <string name="empty_search">Axtarış nəticəsi yoxdur</string>
+
+    <!-- Support Screen -->
+    <string name="support_title">Dəstək Mərkəzi</string>
+    <string name="support_question">Sualınız var?</string>
+    <string name="support_description">Bizimlə əlaqə saxlayın — ən qısa zamanda geri dönəcəyik.</string>
+    <string name="email_support">E-poçt dəstəyi</string>
+    <string name="whatsapp_support">WhatsApp dəstəyi</string>
+    <string name="phone_support">Telefon dəstəyi</string>
+    <string name="support_email">support@zepay.app</string>
+    <string name="support_phone">+994 XX XXX XX XX</string>
+    <string name="support_note">Qeyd: İş saatları 09:00–18:00.</string>
+
+    <!-- Backup Screen -->
+    <string name="backup_title">Yedəkləmə və Bərpa</string>
+    <string name="backup_description">Məlumatlarınızı təhlükəsiz saxlayın və istənilən vaxt bərpa edin.</string>
+    <string name="backup_subtitle">JSON formatında yedəkləmə faylı yaradılır.</string>
+    <string name="backup_start">Yedəkləməyə başla</string>
+    <string name="backup_create">Yedəklə</string>
+    <string name="backup_restore">Bərpa et</string>
+    <string name="backup_success">Uğurla yedəkləndi</string>
+    <string name="backup_error">Yedəkləmə xətası</string>
+    <string name="backup_loading">Yedəkləmə gedir…</string>
+
+    <!-- About Screen -->
+    <string name="about_title">ZePay haqqında</string>
+    <string name="about_description">Gündəlik satış və xərcləri idarə edən yüngül və çevik tətbiq.</string>
+    <string name="app_slogan">One App Full Control</string>
+    <string name="app_description">Etibarlı və sürətli idarəetmə</string>
+    <string name="app_version">Versiya: 1.0.0</string>
+</resources>
