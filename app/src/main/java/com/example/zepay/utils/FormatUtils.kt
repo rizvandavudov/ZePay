@@ -6,8 +6,8 @@ import java.util.Locale
 object FormatUtils {
 
     private val numberFormatter = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
-        minimumFractionDigits = 0  // Changed from 2 to 0
-        maximumFractionDigits = 10 // Allow up to 10 decimal places
+        minimumFractionDigits = 0
+        maximumFractionDigits = 10
     }
 
     /**
@@ -15,7 +15,7 @@ object FormatUtils {
      */
     fun formatCurrency(amount: Double): String {
         val formattedAmount = numberFormatter.format(amount)
-        return "$formattedAmount ${Constants.DEFAULT_CURRENCY}"
+        return "$formattedAmount ${Constants.DEFAULT_CURRENCY}" // Constants-dan istifadə
     }
 
     /**
@@ -35,8 +35,8 @@ object FormatUtils {
             val normalized = input.trim()
                 .replace(",", ".")
                 .replace(" ", "")
-                .replace(Constants.DEFAULT_CURRENCY, "")
-                .replace("₼", "")
+                .replace(Constants.DEFAULT_CURRENCY, "") // Constants-dan istifadə
+                .replace("₼", "") // Fallback
 
             val amount = normalized.toDoubleOrNull()
 
@@ -44,7 +44,7 @@ object FormatUtils {
                 amount == null -> null
                 amount < 0 -> null
                 amount > Constants.MAX_AMOUNT -> null
-                else -> amount // NO rounding to 2 decimals - keep original precision
+                else -> amount
             }
         } catch (e: Exception) {
             null
@@ -67,14 +67,7 @@ object FormatUtils {
     }
 
     /**
-     * REMOVED: Decimal precision check - Allow any number of decimals
-     */
-    fun isValidPrecision(amount: Double): Boolean {
-        return true // Always valid - no decimal restriction
-    }
-
-    /**
-     * NEW: Format amount with flexible decimals (removes trailing zeros)
+     * Format amount with flexible decimals (removes trailing zeros)
      */
     fun formatAmountFlexible(amount: Double): String {
         return if (amount == amount.toLong().toDouble()) {
@@ -87,10 +80,10 @@ object FormatUtils {
     }
 
     /**
-     * NEW: Format currency with flexible decimals
+     * Format currency with flexible decimals - Constants-dan currency symbol
      */
     fun formatCurrencyFlexible(amount: Double): String {
         val formattedAmount = formatAmountFlexible(amount)
-        return "$formattedAmount ${Constants.DEFAULT_CURRENCY}"
+        return "$formattedAmount ${Constants.DEFAULT_CURRENCY}" // Constants-dan istifadə
     }
 }

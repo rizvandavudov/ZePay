@@ -28,16 +28,30 @@ class InitialBalanceRepository @Inject constructor(
     fun getTotalInitialBalance(): Flow<Result<Double>> {
         return initialBalanceDao.getTotalInitialBalance()
             .map<Double?, Result<Double>> { amount ->
-                Result.Success(amount ?: 0.0)
+                // Null safety və məntiqli default
+                when {
+                    amount == null -> Result.Success(0.0)
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("İlkin qalıq mənfi ola bilməz"),
+                        "Hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Ümumi ilkin qalıq hesablaarkən xəta"))
+                emit(Result.Error(e, "Ümumi ilkin qalıq hesablayarkən xəta"))
             }
     }
 
     suspend fun insert(balance: InitialBalance): Result<Unit> {
         return safeRepositoryCall(
-            operation = { initialBalanceDao.insert(balance) },
+            operation = {
+                // Additional validation before insert
+                if (balance.amount < 0) {
+                    throw IllegalArgumentException("İlkin qalıq mənfi ola bilməz")
+                }
+                initialBalanceDao.insert(balance)
+            },
             errorContext = "Insert InitialBalance"
         )
     }

@@ -2,7 +2,6 @@ package com.example.zepay.viewmodel
 
 import android.content.Context
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,13 +24,18 @@ class BackupViewModel @Inject constructor(
     var status by mutableStateOf(BackupStatus.Idle)
         private set
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     fun backup(
         context: Context,
         onDone: (String) -> Unit,
         onError: (Exception) -> Unit
     ) {
         viewModelScope.launch {
+            // Runtime API yoxlaması
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                onError(Exception("Backup funksiyası Android 10+ tələb edir"))
+                return@launch
+            }
+
             status = BackupStatus.Loading
             when (val result = backupRepository.backupData()) {
                 is Result.Success -> {
@@ -57,6 +61,12 @@ class BackupViewModel @Inject constructor(
         onError: (Exception) -> Unit
     ) {
         viewModelScope.launch {
+            // Runtime API yoxlaması
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                onError(Exception("Restore funksiyası Android 10+ tələb edir"))
+                return@launch
+            }
+
             status = BackupStatus.Loading
             when (val result = backupRepository.restoreData(file)) {
                 is Result.Success -> {

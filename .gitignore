@@ -1,3 +1,4 @@
+# IDE və sistem faylları
 *.iml
 .gradle
 /local.properties
@@ -8,8 +9,17 @@
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 .DS_Store
+
+# Build nəticələri
 /build
 /captures
 .externalNativeBuild
 .cxx
+
+# Android xüsusi fayllar
 local.properties
+
+# Keystore və imza faylları (MÜTLƏQ!)
+*.keystore
+*.jks
+keystore.properties

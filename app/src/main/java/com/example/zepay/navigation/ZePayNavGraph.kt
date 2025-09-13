@@ -1,7 +1,6 @@
 package com.example.zepay.navigation
 
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -15,15 +14,13 @@ import com.example.zepay.ui.daily_taken.DailyTakenScreen
 import com.example.zepay.ui.incoming_goods.IncomingGoodsScreen
 import com.example.zepay.ui.main.MainScreen
 import com.example.zepay.ui.splash.SplashScreen
-
 import com.example.zepay.ui.support.SupportScreen
 
-@RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun ZePayNavGraph(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Splash.route   // <-- Main yox, Splash olsun
+        startDestination = Screen.Splash.route
     ) {
         composable(Screen.Splash.route) { SplashScreen(navController) }
         composable(Screen.Main.route) { MainScreen(navController) }
@@ -33,7 +30,15 @@ fun ZePayNavGraph(navController: NavHostController) {
         composable(Screen.DailyExpense.route) { DailyExpenseScreen(navController) }
         composable(Screen.About.route) { AboutScreen(navController) }
         composable(Screen.Support.route) { SupportScreen(navController) }
-        composable(Screen.Backup.route) { BackupScreen(navController) }
+        composable(Screen.Backup.route) {
+            // Runtime API yoxlaması
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                BackupScreen(navController)
+            } else {
+                // Android 10-dan aşağı versiyalarda backup disabled
+                AboutScreen(navController) // Yox başqa ekran
+            }
+        }
         composable(Screen.Report.route) { ReportScreen(navController) }
     }
 }

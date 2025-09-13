@@ -48,7 +48,7 @@ fun SplashScreen(navController: NavHostController) {
     // Top düşməsi
     val ballY = animateFloatAsState(
         targetValue = when (animationPhase) {
-            0 -> -1000f
+            0 -> -1500f
             else -> 0f
         },
         animationSpec = if (animationPhase == 1) {

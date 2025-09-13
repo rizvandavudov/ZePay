@@ -28,10 +28,18 @@ class DailySentRepository @Inject constructor(
     fun getTotalSentAmount(): Flow<Result<Double>> {
         return dailySentDao.getTotalSentAmount()
             .map<Double?, Result<Double>> { amount ->
-                Result.Success(amount ?: 0.0)
+                // Null safety və məntiqli default
+                when {
+                    amount == null -> Result.Success(0.0)
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Məbləğ mənfi ola bilməz"),
+                        "Hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Ümumi göndərilən məbləği hesablaarkən xəta"))
+                emit(Result.Error(e, "Ümumi göndərilən məbləği hesablayarkən xəta"))
             }
     }
 
@@ -58,11 +66,17 @@ class DailySentRepository @Inject constructor(
 
     fun getSentBetween(startDate: Long, endDate: Long): Flow<Result<Double>> {
         return dailySentDao.sumSentBetween(startDate, endDate)
-            .map<Double, Result<Double>> {
-                Result.Success(it)
+            .map<Double, Result<Double>> { amount ->
+                when {
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Hesablama nəticəsi mənfi ola bilməz"),
+                        "Tarix aralığında hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Tarix aralığında göndərilən məbləği hesablaarkən xəta"))
+                emit(Result.Error(e, "Tarix aralığında göndərilən məbləği hesablayarkən xəta"))
             }
     }
 }

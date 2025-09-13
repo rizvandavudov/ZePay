@@ -24,8 +24,8 @@ import com.example.zepay.data.entities.InitialBalance
         DailyExpense::class,
         InitialBalance::class
     ],
-    version = 2, // Version artırıldı
-    exportSchema = true // Production üçün true etməliyik
+     version = 1,
+    exportSchema = false
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

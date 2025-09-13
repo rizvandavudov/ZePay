@@ -2,6 +2,7 @@ package com.example.zepay.utils
 
 import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteException
+import com.example.zepay.BuildConfig
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.net.ConnectException
@@ -16,7 +17,7 @@ object ErrorHandler {
 
             // Database errors
             is SQLiteConstraintException -> "Məlumat bazası məhdudiyyəti: Dublikat məlumat"
-            is SQLiteException -> "Məlumat bazası xətası: ${throwable.message}"
+            is SQLiteException -> "Məlumat bazası xətası"
 
             // Network errors
             is UnknownHostException -> "İnternet bağlantısı problemi"
@@ -31,17 +32,21 @@ object ErrorHandler {
             is BusinessException -> throwable.message ?: "Biznes məntiqi xətası"
 
             // Generic errors
-            is IllegalArgumentException -> "Yanlış parametr: ${throwable.message}"
-            is IllegalStateException -> "Yanlış vəziyyət: ${throwable.message}"
+            is IllegalArgumentException -> "Yanlış parametr"
+            is IllegalStateException -> "Yanlış vəziyyət"
 
-            else -> "Gözlənilməz xəta: ${throwable.message ?: "Naməlum səbəb"}"
+            else -> "Gözlənilməz xəta baş verdi"
         }
     }
 
     fun logError(throwable: Throwable, context: String = "") {
-        // Production-da Firebase Crashlytics istifadə edilə bilər
-        println("ERROR [$context]: ${throwable.javaClass.simpleName} - ${throwable.message}")
-        throwable.printStackTrace()
+        // PRODUCTION: Debug loqları söndürüldü
+        // Əgər production-da log lazımsa, yalnız kritik xətalar üçün
+        if (BuildConfig.DEBUG) {
+            println("ERROR [$context]: ${throwable.javaClass.simpleName}")
+        }
+        // Production-da Crashlytics və ya başqa logging sistemi istifadə edilə bilər
+        // FirebaseCrashlytics.getInstance().recordException(throwable)
     }
 }
 

@@ -25,14 +25,23 @@ object DatabaseModule {
     fun provideDatabase(@ApplicationContext appContext: Context): AppDatabase {
         return Room.databaseBuilder(appContext, AppDatabase::class.java, "zepay_database")
             .addMigrations(MIGRATION_1_2) // Migration əlavə edildi
-            // Development üçün fallback, production-da comment out et
-            .fallbackToDestructiveMigration()
+
+            // Əgər migration olmasa, tətbiq crash edəcək - bu daha təhlükəsizdir
             .build()
     }
 
-    @Provides fun provideDailyExpenseDao(db: AppDatabase): DailyExpenseDao = db.dailyExpenseDao()
-    @Provides fun provideDailySentDao(db: AppDatabase): DailySentDao = db.dailySentDao()
-    @Provides fun provideDailyTakenDao(db: AppDatabase): DailyTakenDao = db.dailyTakenDao()
-    @Provides fun provideIncomingGoodsDao(db: AppDatabase): IncomingGoodsDao = db.incomingGoodsDao()
-    @Provides fun provideInitialBalanceDao(db: AppDatabase): InitialBalanceDao = db.initialBalanceDao()
+    @Provides
+    fun provideDailyExpenseDao(db: AppDatabase): DailyExpenseDao = db.dailyExpenseDao()
+
+    @Provides
+    fun provideDailySentDao(db: AppDatabase): DailySentDao = db.dailySentDao()
+
+    @Provides
+    fun provideDailyTakenDao(db: AppDatabase): DailyTakenDao = db.dailyTakenDao()
+
+    @Provides
+    fun provideIncomingGoodsDao(db: AppDatabase): IncomingGoodsDao = db.incomingGoodsDao()
+
+    @Provides
+    fun provideInitialBalanceDao(db: AppDatabase): InitialBalanceDao = db.initialBalanceDao()
 }

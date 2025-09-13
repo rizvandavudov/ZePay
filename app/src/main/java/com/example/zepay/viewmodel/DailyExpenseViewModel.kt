@@ -15,36 +15,53 @@ class DailyExpenseViewModel @Inject constructor(
     private val repository: DailyExpenseRepository
 ) : BaseViewModel() {
 
-    // Fixed: Repository artıq Result<List<DailyExpense>> qaytarır
     val dailyExpenseList: StateFlow<List<DailyExpense>> = repository
         .getAllDailyExpenses()
         .map { result ->
             when (result) {
-                is Result.Success -> result.data
-                is Result.Error -> emptyList()
-                is Result.Loading -> emptyList()
+                is Result.Success -> {
+                    _errorState.value = null // Clear error on success
+                    _isLoading.value = false
+                    result.data
+                }
+                is Result.Error -> {
+                    _errorState.value = result.message ?: "Xərclər yüklənərkən xəta"
+                    _isLoading.value = false
+                    emptyList() // Return empty list instead of null/crash
+                }
+                is Result.Loading -> {
+                    _isLoading.value = true
+                    emptyList() // Keep current state during loading
+                }
             }
         }
         .asStateFlow(initialValue = emptyList())
 
-    // Fixed: Repository artıq Result<Double> qaytarır
     val totalExpenseAmount: StateFlow<Double> = repository
         .getTotalExpenseAmount()
         .map { result ->
             when (result) {
-                is Result.Success -> result.data
-                is Result.Error -> 0.0
-                is Result.Loading -> 0.0
+                is Result.Success -> {
+                    _errorState.value = null // Clear error on success
+                    result.data
+                }
+                is Result.Error -> {
+                    _errorState.value = result.message ?: "Ümumi məbləğ hesablanarkən xəta"
+                    -1.0 // Error indicator instead of 0.0
+                }
+                is Result.Loading -> {
+                    _isLoading.value = true
+                    -1.0 // Loading indicator
+                }
             }
         }
         .asStateFlow(initialValue = 0.0)
 
-    // Error state management
     private val _errorState = MutableStateFlow<String?>(null)
-    val errorState: StateFlow<String?> = _errorState.asStateFlow(initialValue = null)
+    val errorState: StateFlow<String?> = _errorState.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow(initialValue = false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     fun insert(expense: DailyExpense) {
         launchJob {
@@ -52,11 +69,16 @@ class DailyExpenseViewModel @Inject constructor(
             _errorState.value = null
 
             when (val result = repository.insert(expense)) {
-                is Result.Success -> { /* Success */ }
+                is Result.Success -> {
+                    _errorState.value = null
+                    // Success - StateFlow will auto-update from repository
+                }
                 is Result.Error -> {
                     _errorState.value = result.message ?: "Xərc əlavə edilərkən xəta"
                 }
-                is Result.Loading -> { /* Loading handled above */ }
+                is Result.Loading -> {
+                    // Already handled above
+                }
             }
 
             _isLoading.value = false
@@ -69,11 +91,16 @@ class DailyExpenseViewModel @Inject constructor(
             _errorState.value = null
 
             when (val result = repository.delete(expense)) {
-                is Result.Success -> { /* Success */ }
+                is Result.Success -> {
+                    _errorState.value = null
+                    // Success - StateFlow will auto-update from repository
+                }
                 is Result.Error -> {
                     _errorState.value = result.message ?: "Xərc silinərkən xəta"
                 }
-                is Result.Loading -> { /* Loading */ }
+                is Result.Loading -> {
+                    // Already handled above
+                }
             }
 
             _isLoading.value = false

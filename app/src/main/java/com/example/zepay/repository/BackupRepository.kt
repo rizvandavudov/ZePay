@@ -3,7 +3,6 @@ package com.example.zepay.repository
 import android.content.Context
 import android.os.Build
 import android.os.Environment
-import androidx.annotation.RequiresApi
 import com.example.zepay.data.dao.DailyExpenseDao
 import com.example.zepay.data.dao.DailySentDao
 import com.example.zepay.data.dao.DailyTakenDao
@@ -31,7 +30,7 @@ data class BackupData(
     val dailyExpenses: List<DailyExpense>,
     val initialBalances: List<InitialBalance>,
     val backupDate: Long = System.currentTimeMillis(),
-    val appVersion: String = "1.0" // Version tracking
+    val appVersion: String = "1.0"
 )
 
 @Singleton
@@ -45,10 +44,14 @@ class BackupRepository @Inject constructor(
 ) {
     private val gson = Gson()
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     suspend fun backupData(): Result<String> {
         return safeRepositoryCall(
             operation = {
+                // API level yoxlaması
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    throw IllegalStateException("Backup funksiyası Android 10+ tələb edir")
+                }
+
                 val backupData = BackupData(
                     incomingGoods = incomingGoodsDao.getAllOnce(),
                     dailyTaken = dailyTakenDao.getAllOnce(),
@@ -59,9 +62,16 @@ class BackupRepository @Inject constructor(
 
                 val jsonString = gson.toJson(backupData)
                 val fileName = "zepay_backup_${System.currentTimeMillis()}.json"
-                val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
 
-                if (!downloadsDir.exists()) {
+                // Android 10+ üçün scoped storage
+                val downloadsDir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                } else {
+                    // Android 10-dan aşağı için fallback
+                    context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                }
+
+                if (downloadsDir != null && !downloadsDir.exists()) {
                     downloadsDir.mkdirs()
                 }
 

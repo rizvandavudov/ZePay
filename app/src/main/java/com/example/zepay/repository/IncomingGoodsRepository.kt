@@ -1,4 +1,3 @@
-// repository/IncomingGoodsRepository.kt - Enhanced version
 package com.example.zepay.repository
 
 import com.example.zepay.data.dao.IncomingGoodsDao
@@ -29,10 +28,18 @@ class IncomingGoodsRepository @Inject constructor(
     fun getTotalIncomingAmount(): Flow<Result<Double>> {
         return incomingGoodsDao.getTotalIncomingAmount()
             .map<Double?, Result<Double>> { amount ->
-                Result.Success(amount ?: 0.0)
+                // Null safety və məntiqli default
+                when {
+                    amount == null -> Result.Success(0.0)
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Məbləğ mənfi ola bilməz"),
+                        "Hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Ümumi məbləği hesablaarkən xəta"))
+                emit(Result.Error(e, "Ümumi məbləği hesablayarkən xəta"))
             }
     }
 
@@ -59,11 +66,17 @@ class IncomingGoodsRepository @Inject constructor(
 
     fun getIncomingBetween(startDate: Long, endDate: Long): Flow<Result<Double>> {
         return incomingGoodsDao.sumIncomingBetween(startDate, endDate)
-            .map<Double, Result<Double>> {
-                Result.Success(it)
+            .map<Double, Result<Double>> { amount ->
+                when {
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Hesablama nəticəsi mənfi ola bilməz"),
+                        "Tarix aralığında hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Tarix aralığında məbləği hesablaarkən xəta"))
+                emit(Result.Error(e, "Tarix aralığında məbləği hesablayarkən xəta"))
             }
     }
 }

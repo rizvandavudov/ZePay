@@ -1,9 +1,8 @@
-// utils/Constants.kt - UPDATED
 package com.example.zepay.utils
 
 object Constants {
     // App Config
-    const val DATABASE_VERSION = 2 // Updated for indices
+    const val DATABASE_VERSION = 2
     const val DATABASE_NAME = "zepay_database"
 
     // Validation
@@ -28,7 +27,7 @@ object Constants {
     const val PREF_THEME_MODE = "theme_mode"
     const val PREF_LANGUAGE = "app_language"
 
-    // Currency
+    // Currency - Təkrarlanan simvol buradadır
     const val DEFAULT_CURRENCY = "₼"
     const val DEFAULT_LOCALE = "az_AZ"
 

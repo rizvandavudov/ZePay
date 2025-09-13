@@ -28,10 +28,17 @@ class DailyTakenRepository @Inject constructor(
     fun getTotalTakenAmount(): Flow<Result<Double>> {
         return dailyTakenDao.getTotalTakenAmount()
             .map<Double, Result<Double>> { amount ->
-                Result.Success(amount ?: 0.0)
+                // DAO artıq Double return edir (null deyil)
+                when {
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Məbləğ mənfi ola bilməz"),
+                        "Hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Ümumi götürülən məbləği hesablaarkən xəta"))
+                emit(Result.Error(e, "Ümumi götürülən məbləği hesablayarkən xəta"))
             }
     }
 
@@ -58,11 +65,17 @@ class DailyTakenRepository @Inject constructor(
 
     fun getTakenBetween(startDate: Long, endDate: Long): Flow<Result<Double>> {
         return dailyTakenDao.sumTakenBetween(startDate, endDate)
-            .map<Double, Result<Double>> {
-                Result.Success(it)
+            .map<Double, Result<Double>> { amount ->
+                when {
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Hesablama nəticəsi mənfi ola bilməz"),
+                        "Tarix aralığında hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Tarix aralığında götürülən məbləği hesablaarkən xəta"))
+                emit(Result.Error(e, "Tarix aralığında götürülən məbləği hesablayarkən xəta"))
             }
     }
 }

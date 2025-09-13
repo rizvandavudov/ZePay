@@ -19,9 +19,20 @@ class DailySentViewModel @Inject constructor(
         .getAllDailySent()
         .map { result ->
             when (result) {
-                is Result.Success -> result.data
-                is Result.Error -> emptyList()
-                is Result.Loading -> emptyList()
+                is Result.Success -> {
+                    _errorState.value = null // Clear error on success
+                    _isLoading.value = false
+                    result.data
+                }
+                is Result.Error -> {
+                    _errorState.value = result.message ?: "Göndərilən pullar yüklənərkən xəta"
+                    _isLoading.value = false
+                    emptyList() // Return empty list instead of crashing
+                }
+                is Result.Loading -> {
+                    _isLoading.value = true
+                    emptyList() // Keep current state during loading
+                }
             }
         }
         .asStateFlow(initialValue = emptyList())
@@ -30,18 +41,27 @@ class DailySentViewModel @Inject constructor(
         .getTotalSentAmount()
         .map { result ->
             when (result) {
-                is Result.Success -> result.data
-                is Result.Error -> 0.0
-                is Result.Loading -> 0.0
+                is Result.Success -> {
+                    _errorState.value = null // Clear error on success
+                    result.data
+                }
+                is Result.Error -> {
+                    _errorState.value = result.message ?: "Ümumi məbləğ hesablanarkən xəta"
+                    -1.0 // Error indicator instead of 0.0
+                }
+                is Result.Loading -> {
+                    _isLoading.value = true
+                    -1.0 // Loading indicator
+                }
             }
         }
         .asStateFlow(initialValue = 0.0)
 
     private val _errorState = MutableStateFlow<String?>(null)
-    val errorState: StateFlow<String?> = _errorState.asStateFlow(initialValue = null)
+    val errorState: StateFlow<String?> = _errorState.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow(initialValue = false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     fun insert(dailySent: DailySent) {
         launchJob {
@@ -49,11 +69,16 @@ class DailySentViewModel @Inject constructor(
             _errorState.value = null
 
             when (val result = repository.insert(dailySent)) {
-                is Result.Success -> { /* Success */ }
+                is Result.Success -> {
+                    _errorState.value = null
+                    // Success - StateFlow will auto-update from repository
+                }
                 is Result.Error -> {
                     _errorState.value = result.message ?: "Göndərilən pul əlavə edilərkən xəta"
                 }
-                is Result.Loading -> { /* Loading */ }
+                is Result.Loading -> {
+                    // Already handled above
+                }
             }
 
             _isLoading.value = false
@@ -66,11 +91,16 @@ class DailySentViewModel @Inject constructor(
             _errorState.value = null
 
             when (val result = repository.delete(dailySent)) {
-                is Result.Success -> { /* Success */ }
+                is Result.Success -> {
+                    _errorState.value = null
+                    // Success - StateFlow will auto-update from repository
+                }
                 is Result.Error -> {
                     _errorState.value = result.message ?: "Göndərilən pul silinərkən xəta"
                 }
-                is Result.Loading -> { /* Loading */ }
+                is Result.Loading -> {
+                    // Already handled above
+                }
             }
 
             _isLoading.value = false

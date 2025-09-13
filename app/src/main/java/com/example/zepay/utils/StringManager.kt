@@ -1,4 +1,3 @@
-// utils/StringManager.kt
 package com.example.zepay.utils
 
 import android.content.Context
@@ -85,7 +84,7 @@ class StringManager @Inject constructor(
     fun getAppDescription() = context.getString(R.string.app_description)
     fun getAppVersion() = context.getString(R.string.app_version)
 
-    // Backup — tam olaraq strings.xml ilə sinxron
+    // Backup
     fun getBackupTitle() = context.getString(R.string.backup_title)
     fun getBackupDescription() = context.getString(R.string.backup_description)
     fun getBackupStart() = context.getString(R.string.backup_start)
@@ -123,6 +122,6 @@ class StringManager @Inject constructor(
     fun getEmptyList() = context.getString(R.string.empty_list)
     fun getEmptySearch() = context.getString(R.string.empty_search)
 
-    // Currency
-    fun getCurrencySymbol() = context.getString(R.string.currency_symbol)
+    // Currency - İndi Constants-dan gəlir
+    fun getCurrencySymbol() = Constants.DEFAULT_CURRENCY
 }

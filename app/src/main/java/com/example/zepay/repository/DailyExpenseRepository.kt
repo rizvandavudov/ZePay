@@ -1,4 +1,3 @@
-// repository/DailyExpenseRepository.kt
 package com.example.zepay.repository
 
 import com.example.zepay.data.dao.DailyExpenseDao
@@ -29,10 +28,18 @@ class DailyExpenseRepository @Inject constructor(
     fun getTotalExpenseAmount(): Flow<Result<Double>> {
         return dailyExpenseDao.getTotalExpenseAmount()
             .map<Double?, Result<Double>> { amount ->
-                Result.Success(amount ?: 0.0)
+                // Null safety və məntiqli default
+                when {
+                    amount == null -> Result.Success(0.0)
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Məbləğ mənfi ola bilməz"),
+                        "Hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Ümumi xərc məbləğini hesablaarkən xəta"))
+                emit(Result.Error(e, "Ümumi xərc məbləğini hesablayarkən xəta"))
             }
     }
 
@@ -59,11 +66,17 @@ class DailyExpenseRepository @Inject constructor(
 
     fun getExpensesBetween(startDate: Long, endDate: Long): Flow<Result<Double>> {
         return dailyExpenseDao.sumExpenseBetween(startDate, endDate)
-            .map<Double, Result<Double>> {
-                Result.Success(it)
+            .map<Double, Result<Double>> { amount ->
+                when {
+                    amount < 0 -> Result.Error(
+                        IllegalStateException("Hesablama nəticəsi mənfi ola bilməz"),
+                        "Tarix aralığında hesablamada xəta"
+                    )
+                    else -> Result.Success(amount)
+                }
             }
             .catch { e ->
-                emit(Result.Error(e, "Tarix aralığında xərc hesablaarkən xəta"))
+                emit(Result.Error(e, "Tarix aralığında xərc hesablayarkən xəta"))
             }
     }
 }

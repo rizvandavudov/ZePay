@@ -55,6 +55,7 @@ import com.example.zepay.R
 import com.example.zepay.navigation.Screen
 import com.example.zepay.ui.component.MainDrawer
 import com.example.zepay.ui.initial_balance.AddInitialBalanceDialog
+import com.example.zepay.utils.Constants
 import com.example.zepay.viewmodel.MainViewModel
 import com.example.zepay.viewmodel.StringViewModel
 import java.text.NumberFormat
@@ -264,7 +265,7 @@ fun MainScreen(
                                     color = Color.DarkGray
                                 )
                                 Text(
-                                    text = "${nf.format(resultList[i].second)} ${strings.getCurrencySymbol()}",
+                                    text = "${nf.format(resultList[i].second)} ${Constants.DEFAULT_CURRENCY}", // Constants istifadəsi
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF1565C0)
@@ -295,7 +296,7 @@ fun MainScreen(
                         ) {
                             Text(text = strings.getResult(), fontSize = 16.sp, color = Color.White)
                             Text(
-                                text = "${nf.format(result)} ${strings.getCurrencySymbol()}",
+                                text = "${nf.format(result)} ${Constants.DEFAULT_CURRENCY}", // Constants istifadəsi
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
