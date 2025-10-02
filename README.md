@@ -44,7 +44,7 @@ ZePay/
 👉 The flow follows DAO → Repository → ViewModel → UI
 
 📸 Screenshots
-<p align="center"> <img src="app/src/docs/screenshots/backup.jpeg" width="220"/> <img src="docs/screenshots/report.jpeg" width="220"/> <img src="docs/screenshots/backup.jpeg" width="220"/> </p>
+<p align="center"> <img src="app/src/docs/screenshots/backup.jpeg" width="220"/> <img src="app/src/docs/screenshots/report.jpeg" width="220"/> <img src="app/src/docs/screenshots/backup.jpeg" width="220"/> </p>
 🚀 Technologies
 
 
